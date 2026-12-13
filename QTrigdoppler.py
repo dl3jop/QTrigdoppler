@@ -858,8 +858,6 @@ class MainWindow(QMainWindow):
         radio_settings_layout.addWidget(self.radiolist_lbl, 0, 0)
         self.radiolistcomb = QComboBox()
         self.radiolistcomb.addItems(['Icom 9700'])
-        #self.radiolistcomb.addItems(['Icom 705'])
-        #self.radiolistcomb.addItems(['Yaesu 818'])
         self.radiolistcomb.addItems(['Icom 910H'])
         if configur['icom']['radio'] == '9700':
             self.radiolistcomb.setCurrentText('Icom 9700')
@@ -2344,8 +2342,8 @@ class MainWindow(QMainWindow):
                 elif RADIO == "9700" and self.my_satellite.rig_satmode == 1:
                     icomTrx.setSatelliteMode9700(1)
                     icomTrx.setSplitOn(0)
-                elif ( RADIO == "705" or "818" ) and OPMODE == False and self.my_satellite.rig_satmode == 0: #not implemented yet
-                    logging.error("*** Not implemented yet mate***")
+                else:
+                    logging.error("*** Radio selection error ***")
                     sys.exit()
 
                 #################################
