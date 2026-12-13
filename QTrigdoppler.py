@@ -2385,8 +2385,6 @@ class MainWindow(QMainWindow):
 
                 self.my_satellite.F_RIG = rx_dopplercalc(self.my_satellite.tledata, self.my_satellite.F, myloc)
                 self.my_satellite.I_RIG = tx_dopplercalc(self.my_satellite.tledata, self.my_satellite.I, myloc)
-                self.rxdoppler_val.setText(str('{:,}'.format(float(rx_doppler_val_calc(self.my_satellite.tledata,self.my_satellite.F, myloc)))))
-                self.txdoppler_val.setText(str('{:,}'.format(float(tx_doppler_val_calc(self.my_satellite.tledata,self.my_satellite.I, myloc)))))
                 user_Freq = 0;
                 user_Freq_history = [0, 0, 0, 0]
                 vfo_not_moving = 0
