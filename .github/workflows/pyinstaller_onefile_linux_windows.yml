@@ -42,7 +42,7 @@ jobs:
           cp dist/* package/
           cp config.ini doppler.sqf mykepler.txt package/
           cd package
-          zip -r ../QTrigdoppler-${{ matrix.name }}.zip *
+          zip -r ../QTrigdoppler-singlefile-${{ matrix.name }}.zip *
 
       - name: Prepare package (Windows)
         if: matrix.name == 'windows'
@@ -52,7 +52,7 @@ jobs:
           copy config.ini package\
           copy doppler.sqf package\
           copy mykepler.txt package\
-          Compress-Archive -Path package\* -DestinationPath QTrigdoppler-${{ matrix.name }}.zip
+          Compress-Archive -Path package\* -DestinationPath QTrigdoppler-singlefile-${{ matrix.name }}.zip
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
