@@ -2114,13 +2114,12 @@ class MainWindow(QMainWindow):
             with open(TLEFILE, 'r') as f:
                 data = f.readlines()  
                 tle_found = False
-                for index, line in enumerate(data):
-                    if str(self.my_satellite.name) in line:
-                        logging.debug(f"Found TLE data for satellite: {self.my_satellite.name}")
-                        self.my_satellite.tledata = ephem.readtle(data[index], data[index+1], data[index+2])
-                        self.my_satellite.tledata_events = ephem.readtle(data[index], data[index+1], data[index+2])
-                        tle_found = True
-                        break
+                tle_lines = find_tle_lines(data, str(self.my_satellite.name))
+                if tle_lines:
+                    logging.debug(f"Found TLE data for satellite: {self.my_satellite.name} ({tle_lines[0].strip()})")
+                    self.my_satellite.tledata = ephem.readtle(*tle_lines)
+                    self.my_satellite.tledata_events = ephem.readtle(*tle_lines)
+                    tle_found = True
                         
                 if not tle_found:
                     logging.warning(f"Warning: No TLE data found for satellite: {self.my_satellite.name}")

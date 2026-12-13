@@ -137,6 +137,31 @@ def sat_eclipse_calc(ephemdata, myloc):
 def footprint_radius_km(alt_km):
     return 6371 * np.arccos(6371 / (6371 + alt_km))
     
+## Finds the three TLE lines for a satellite name in a TLE file
+def find_tle_lines(lines, satname):
+    #Return (name, line1, line2) for satname, or None.
+
+    #Only name lines followed by a valid line 1 and line 2 are considered.
+    #An exact name match wins. Otherwise the first name line that contains
+    #satname is used (e.g. "ISS" -> "ISS (ZARYA)"), so a name that is a
+    #prefix of another ("AO-7" vs "AO-73") no longer picks the wrong one
+    #when an exact entry exists.
+    
+    lines = [l.rstrip('\r\n') for l in lines]
+    entries = []
+    for i in range(len(lines) - 2):
+        if lines[i + 1].startswith('1 ') and lines[i + 2].startswith('2 ') \
+                and not lines[i].startswith(('1 ', '2 ')):
+            entries.append((lines[i], lines[i + 1], lines[i + 2]))
+    wanted = satname.strip()
+    for entry in entries:
+        if entry[0].strip() == wanted:
+            return entry
+    for entry in entries:
+        if wanted in entry[0]:
+            return entry
+    return None
+
 ## Calculates next sat pass at observer
 def sat_next_event_calc(ephemdata, myloc):
     try:
