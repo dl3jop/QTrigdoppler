@@ -2502,10 +2502,12 @@ class MainWindow(QMainWindow):
                                 if self.my_satellite.rig_satmode == 1:
                                     icomTrx.setVFO("SUB")
                                 else:
-                                    icomTrx.setVFO("VFOB")
-                                    # Don't switch VFO when PTT is pushed, to avoid switching VFO while TX 
-                                    while icomTrx.isPttOff == 0:
+                                    # Don't switch VFO while PTT is pushed: wait for the
+                                    # end of the transmission first. isPttOff() must be
+                                    # called; comparing the method itself to 0 never waited.
+                                    while TRACKING_ACTIVE and not icomTrx.isPttOff():
                                         time.sleep(0.1)
+                                    icomTrx.setVFO("VFOB")
                                         
                                 icomTrx.setFrequency(str(tx_doppler))
                                 self.my_satellite.I_RIG = tx_doppler
