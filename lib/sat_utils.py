@@ -140,7 +140,13 @@ def footprint_radius_km(alt_km):
 ## Calculates next sat pass at observer
 def sat_next_event_calc(ephemdata, myloc):
     try:
-        event_loc = myloc
+        # Work on a private observer: the tracking thread computes Doppler from
+        # the shared observer at the same time, and rewinding it by half an
+        # orbit below would hand the tracking thread a position ~45 min old.
+        # ephemdata must be a body that no other thread computes (see
+        # Satellite.tledata_events), because next_pass() recomputes it.
+        # Do not use ephemdata.copy(): in PyEphem 4.2.1 it corrupts memory.
+        event_loc = myloc.copy()
         event_ephemdata = ephemdata
         event_epoch_time = datetime.now(timezone.utc)
         event_date_val = event_epoch_time.strftime('%Y/%m/%d %H:%M:%S.%f')[:-3]
@@ -176,7 +182,6 @@ def sat_next_event_calc(ephemdata, myloc):
             event_date_val = event_epoch_time.strftime('%Y/%m/%d %H:%M:%S.%f')[:-3]
             event_loc.date = ephem.Date(event_date_val)
             event_ephemdata.compute(event_loc)
-            ephemdata.compute(myloc) # This is a workaround. Investigation needed
             
             # Try second next_pass call with error handling
             try:
@@ -191,10 +196,8 @@ def sat_next_event_calc(ephemdata, myloc):
             if tca_time is None or los_time is None:
                 return "No Pass Data"
                 
-            # Got right TCA and LOS, switch back to current epoch time
+            # Got right TCA and LOS, count down from the current time
             event_epoch_time = datetime.now(timezone.utc)
-            event_date_val = event_epoch_time.strftime('%Y/%m/%d %H:%M:%S.%f')[:-3]
-            event_loc.date = ephem.Date(event_date_val)
             tca_time = tca_time.datetime().replace(tzinfo=timezone.utc)
             los_time = los_time.datetime().replace(tzinfo=timezone.utc)
             tca_cnt_dwn = tca_time - event_epoch_time

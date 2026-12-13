@@ -271,7 +271,8 @@ class Satellite:
     up_doppler = 0
     up_doppler_old = 0
     up_doppler_rate = 0
-    tledata = ""
+    tledata = ""          # Used for tracking
+    tledata_events = ""   # Used for predictions
     tle_age = "-1"
     rig_satmode = 0
     F_RIG = 0.0
@@ -2091,6 +2092,7 @@ class MainWindow(QMainWindow):
                 
                 
         self.my_satellite.tledata = ""
+        self.my_satellite.tledata_events = ""
         
         # Safely stop the timer from any thread
         try:
@@ -2116,6 +2118,7 @@ class MainWindow(QMainWindow):
                     if str(self.my_satellite.name) in line:
                         logging.debug(f"Found TLE data for satellite: {self.my_satellite.name}")
                         self.my_satellite.tledata = ephem.readtle(data[index], data[index+1], data[index+2])
+                        self.my_satellite.tledata_events = ephem.readtle(data[index], data[index+1], data[index+2])
                         tle_found = True
                         break
                         
@@ -2579,7 +2582,7 @@ class MainWindow(QMainWindow):
         myloc.date = ephem.Date(date_val)
         self.log_time_val.setText(datetime.now(timezone.utc).strftime('%H:%M:%S')+"z")
         if self.my_satellite.tledata != "":
-            self.log_sat_event_val.setText(str(sat_next_event_calc(self.my_satellite.tledata, myloc)))
+            self.log_sat_event_val.setText(str(sat_next_event_calc(self.my_satellite.tledata_events, myloc)))
         if icomTrx.is_connected():
             self.log_rig_state_val.setText("✔")
             self.log_rig_state_val.setStyleSheet('color: green')
@@ -3379,7 +3382,7 @@ class MainWindow(QMainWindow):
                 self.log_sat_status_illumintated_val.setText(eclipse)
                 
                 # Update next event display
-                self.log_sat_event_val.setText(str(sat_next_event_calc(self.my_satellite.tledata, myloc)))
+                self.log_sat_event_val.setText(str(sat_next_event_calc(self.my_satellite.tledata_events, myloc)))
             
             # Update time display
             current_utc = datetime.now(timezone.utc)
