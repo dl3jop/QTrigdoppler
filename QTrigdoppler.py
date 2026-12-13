@@ -251,6 +251,21 @@ elif configur['icom']['radio'] == '910':
     icomTrx = icom.icom(RIG_SERIAL_PORT, '19200', int(CVIADDR,16))
 RIG_CONNECTED = icomTrx.is_connected()    
 
+def download_tle_file(url, path):
+    # Download a TLE file and replace path only if the download is valid.
+    
+    response = requests.get(url, verify=certifi.where(), timeout=(5, 20))
+    response.raise_for_status()
+    text = response.content.decode('utf-8', errors='replace')
+    lines = text.splitlines()
+    has_tle = any(a.startswith('1 ') and b.startswith('2 ') for a, b in zip(lines, lines[1:]))
+    if not has_tle:
+        raise ValueError(f"No TLE data in response from {url}")
+    tmp_path = path + '.tmp'
+    with open(tmp_path, 'wb') as f:
+        f.write(response.content)
+    os.replace(tmp_path, path)
+
 class Satellite:
     name = ""
     noradid = 0
@@ -1626,9 +1641,7 @@ class MainWindow(QMainWindow):
         try:
             
             global LAST_TLE_UPDATE
-            response = requests.get(TLEURL, verify=certifi.where())
-            with open(TLEFILE, 'wb') as f:
-                f.write(response.content)
+            download_tle_file(TLEURL, TLEFILE)
             LAST_TLE_UPDATE = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
             self.tleupdate_stat_lbl.setText("Last Update: " + LAST_TLE_UPDATE + " ✔")
             self.save_settings()
@@ -1876,9 +1889,7 @@ class MainWindow(QMainWindow):
         # if we're currently tracking (startup updates shouldn't interrupt)
         try:
             global LAST_TLE_UPDATE
-            response = requests.get(TLEURL, verify=certifi.where())
-            with open(TLEFILE, 'wb') as f:
-                f.write(response.content)
+            download_tle_file(TLEURL, TLEFILE)
             LAST_TLE_UPDATE = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
             self.tleupdate_stat_lbl.setText("✔" + LAST_TLE_UPDATE + " (auto)")
             self.save_settings()
