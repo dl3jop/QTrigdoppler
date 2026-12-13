@@ -2135,9 +2135,7 @@ class MainWindow(QMainWindow):
             self.log_tle_state_val.setText("n/a")
             return
         else:
-            day_of_year = datetime.now().timetuple().tm_yday
-            tleage = int(data[index+1][20:23])
-            self.my_satellite.tle_age = day_of_year - tleage
+            self.my_satellite.tle_age = int(ephem.now() - self.my_satellite.tledata._epoch)
             self.log_tle_state_val.setText("{0} day(s)".format(self.my_satellite.tle_age))
 
         # Send to Cloudlog in background after updating satellite/transponder info
